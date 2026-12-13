@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>کارکرد ۱۴۰۵</title>
+<meta name="claude:search" content="دفتر کارکرد موبایلی برای دی تا اسفند ۱۴۰۵. ورود، خروج و مرخصی ثبت می‌شود و اضافه‌کاری، تاخیر و مبلغ خالص حساب می‌شود. Persian timesheet and overtime calculator.">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2f4f5a;--mut:#667f87;--teal:#7cc4c0;--soft:#b9e3df;--bg:#f2fbfa;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0);background:var(--bg)}
+body{margin:0;color:var(--ink);font:14px/1.7 Vazirmatn,Tahoma,sans-serif;max-width:480px;margin:auto;padding-bottom:80px}
+button,input,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}[hidden]{display:none!important}
+.head{background:var(--teal);padding:10px 14px 0}h1{font-size:19px;margin:0 0 8px}
+nav{display:flex}nav button{flex:1;padding:10px;font-weight:600;opacity:.7;border-radius:14px 14px 0 0}
+nav button[aria-pressed=true]{background:var(--bg);opacity:1;font-weight:800}
+main{padding:12px}
+.net{background:var(--soft);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.net summary{display:flex;justify-content:space-between;align-items:center;list-style:none;font-weight:800;cursor:pointer}.net summary b{font-size:24px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;margin-top:8px;font-size:12px}.stats span{display:flex;justify-content:space-between}.stats i{font-style:normal;font-weight:800}
+.day{background:#e0f4f2;border-radius:18px;padding:12px;margin-bottom:10px}
+.t1{background:#fff1d6}.t2{background:#f4a3a3}.t2 small,.t2 label,.t2 .four,.t2 .note{color:var(--ink)}.key{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-size:12px}.key span{padding:2px 12px;border-radius:8px}.key .t0{background:#e0f4f2;border:1px solid var(--soft)}.hols{background:#fbd5d5;border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:13px}.hol{margin-top:6px;background:#fff;color:#a3192b;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600}#r1,#pen{background:#fff1d6}.t3{background:#fbd5d5}.today{box-shadow:0 0 0 2px var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top b{font-size:17px}.top small{color:var(--mut)}
+select{border:0;background:#fff;border-radius:12px;padding:7px 10px;font-weight:600}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}label{display:block;font-size:12px;color:var(--mut)}
+input{width:100%;border:1px solid transparent;background:#fff;border-radius:12px;padding:9px;font-size:16px}
+.three input{text-align:center;font-weight:600;font-size:17px;direction:ltr}input::placeholder{color:#b4c3c7;font-weight:400}input.err{border-color:#a3192b}
+.four{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin-top:8px;font-size:12px;color:var(--mut)}.four b{display:block;color:var(--ink);font-size:14px}
+.note{background:none;padding:4px 0 0;font-size:12px;border:0;color:var(--mut)}input.note{font-size:16px}
+#cfg{background:#fff;border-radius:18px;padding:14px}#cfg label{margin-top:8px}#cfg input{border-color:var(--soft)}
+.btn{width:100%;margin-top:14px;padding:11px;border-radius:12px;background:var(--teal);font-weight:800}
+#msg,#state{font-size:12px;text-align:center;margin:8px 0}#msg{color:#a3192b;position:fixed;bottom:calc(66px + env(safe-area-inset-bottom,0px));left:12px;right:12px;background:#fff;border-radius:10px;padding:6px}#msg:empty{display:none}
+footer{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:flex;gap:8px;background:var(--teal);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+footer button{flex:1;padding:10px;border-radius:14px;font-weight:800}footer button[aria-pressed=true]{background:var(--bg)}
+</style>
+</head>
+<body>
+<div class="head"><h1>ثبت ساعت کاری</h1><nav id="tabs"></nav></div>
+<main>
+<section id="days">
+<details class="net"><summary><span id="title"></span><b id="net"></b></summary><div class="stats" id="stats"></div></details>
+<div class="key"><span class="t0">روز کاری</span><span class="t1">پنجشنبه</span><span class="t2">جمعه</span><span class="t3">تعطیل رسمی</span></div>
+<div class="hols" id="hols"></div>
+<div id="list"></div>
+</section>
+<section id="settings" hidden>
+<div id="cfg"></div>
+<div style="background:#fff;border-radius:18px;padding:14px;margin-top:12px">
+<b>راهنما</b>
+<ul style="margin:6px 0 0;padding-right:18px;font-size:13px">
+<li>پر کردنی: ورود، خروج، مرخصی و نوع روز.</li>
+<li>ساعت را بدون دونقطه بنویسید: 812 یعنی 08:12 (8:12 هم قبول است).</li>
+<li>مرخصی هم همین‌طور: 230 یعنی 2:30 و 930 یعنی روز کامل.</li>
+<li>ورود و خروج استاندارد 8:00 و 17:30 است و خروج چهارشنبه 16:30. این ساعت‌ها در تنظیمات قابل تغییرند.</li>
+<li>پنجشنبه، جمعه و تعطیل: کل تایم حضور اضافه‌کاری است.</li>
+<li>تاخیر (فقط روزهای کاری): اگر ورود بعد از 8:30 باشد، از 8:00 تا ساعت ورود تاخیر است، منهای مرخصی همان روز.</li>
+<li>جریمه تاخیر = ساعت تاخیر × نرخ ساعتی کسر کار، و از حقوق اضافه‌کاری کم می‌شود.</li>
+<li>مثال: ورود 812 و خروج 1805 یعنی اضافه‌کاری 0:23.</li>
+<li>تا نرخ‌ها را وارد نکنید، مبلغ‌ها صفر می‌مانند. واحد مبلغ‌ها همان واحد نرخ است (تومان یا ریال).</li>
+<li>تعطیلات از تقویم رسمی ۱۴۰۵ وارد شده‌اند: دی ۲ و ۱۶، بهمن ۴ و ۲۲، اسفند ۹، ۱۹، ۲۰ و ۲۹ و همه جمعه‌ها. تاریخ‌های قمری ممکن است با رؤیت هلال تغییر کنند.</li>
+<li>هر تغییر روزها خودکار ذخیره می‌شود. تنظیمات را با دکمه «ذخیره تنظیمات» ذخیره کنید.</li>
+</ul>
+</div>
+</section>
+<p id="state">در حال بارگذاری…</p>
+</main>
+<div id="msg" role="status"></div>
+<footer><button id="bd" aria-pressed="true">ثبت روزها</button><button id="bs" aria-pressed="false">تنظیمات و راهنما</button></footer>
+<script>
+const $=s=>document.getElementById(s);
+const MONTHS=[['دی',10,30,3],['بهمن',11,30,5],['اسفند',12,29,0]];
+const WD=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+const HOL={'10-2':'ولادت امام علی (ع) و روز پدر','10-16':'مبعث حضرت رسول اکرم (ص)','11-4':'نیمه شعبان','11-22':'پیروزی انقلاب اسلامی','12-9':'شهادت حضرت علی (ع)','12-19':'عید فطر','12-20':'تعطیل به مناسبت عید فطر','12-29':'ملی شدن صنعت نفت'};
+const TYPES=['کاری','پنجشنبه','جمعه','تعطیل رسمی'];
+const SEED={'12-1':{l:30}};
+const CFG={name:'',start:480,end:1050,wed:990,limit:510,r1:0,pen:0};
+let data={},cfg={...CFG},month=0,cur,col=null,ready=false;
+
+const fa=n=>Math.round(n).toLocaleString('fa-IR');
+const digits=s=>s.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();
+const hm=m=>m==null?'':Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+const show=m=>hm(m).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+function parse(s){s=digits(s);if(!s)return null;const x=s.match(/^(\d{1,2}):?(\d{2})$/)||s.match(/^(\d{1,2})$/);if(!x)return NaN;const h=+x[1],m=+(x[2]||0);return h<24&&m<60?h*60+m:NaN}
+
+function day(mi,d){
+  const [,mn,,first]=MONTHS[mi],w=(first+d-1)%7,k=mn+'-'+d;
+  const base={type:HOL[k]?TYPES[3]:w==6?TYPES[2]:w==5?TYPES[1]:TYPES[0],note:HOL[k]||'',...SEED[k]};
+  const r={...base,...data[k],k,d,w};
+  const work=r.type==TYPES[0],std=work?(w==4?cfg.wed:cfg.end)-cfg.start:0,both=r.i!=null&&r.o!=null,leave=r.l||0;
+  r.e=both?r.o-r.i:0;
+  r.f=r.e?Math.max(r.e-std,0):0;
+  r.late=work&&r.i!=null&&r.i>cfg.limit?Math.max(r.i-cfg.start-leave,0):0;
+  r.fine=Math.round(r.late/60*cfg.pen);
+  r.short=both?Math.max(std-r.e-leave,0):0;
+  r.work=work;return r;
+}
+const clock=(m,pad)=>m==null?'':String(Math.floor(m/60)).padStart(pad,'0')+String(m%60).padStart(2,'0');
+const dash=m=>m?show(m):'—';
+const say=t=>$('msg').textContent=t;
+let built=null;
+const rowsOf=()=>Array.from({length:MONTHS[month][2]},(_,i)=>day(month,i+1));
+function build(rows){
+  const now=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).reduce((o,p)=>(o[p.type]=parseInt(p.value),o),{});
+  const f=(n,t,p)=>`<label>${t}<input data-f="${n}" inputmode="numeric" placeholder="${p}"></label>`;
+  $('list').innerHTML='';
+  rows.forEach(r=>{
+    const el=document.createElement('article');el.dataset.d=r.d;
+    if(now.year==1405&&now.month==MONTHS[month][1]&&now.day==r.d)el.dataset.today=1;
+    el.innerHTML=`<div class="top"><span><b>${String(r.d).padStart(2,'0').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])} ${MONTHS[month][0]}</b> <small>${WD[r.w]}</small></span><select data-f="type" aria-label="نوع روز">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div>${HOL[r.k]?`<div class="hol">${HOL[r.k]}</div>`:''}<div class="three">${f('i','ورود','0812')}${f('o','خروج','1805')}${f('l','مرخصی','230')}</div><div class="four"></div><input class="note" data-f="note" placeholder="توضیحات" aria-label="توضیحات">`;
+    el.onchange=e=>change(+el.dataset.d,e.target);
+    $('list').append(el);
+  });
+  built=month;
+}
+function change(d,t){
+  const r=day(month,d),n=t.dataset.f,v={i:r.i??null,o:r.o??null,l:r.l??null,type:r.type,note:r.note};
+  if(n=='type'||n=='note')v[n]=t.value;else v[n]=parse(t.value);
+  const bad=Number.isNaN(v[n])?'ساعت را مثل 0812 بنویسید.':v.i!=null&&v.o!=null&&v.o<v.i?'خروج نباید قبل از ورود باشد.':'';
+  t.classList.toggle('err',!!bad);say(bad);
+  if(!bad){t.blur();commit(r.k,v)}
+}
+function render(){
+  $('tabs').innerHTML='';
+  MONTHS.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m[0];b.setAttribute('aria-pressed',i==month);b.onclick=()=>{month=i;say('');render()};$('tabs').append(b)});
+  const rows=rowsOf();
+  if(built!==month)build(rows);
+  const hols=rows.filter(r=>HOL[r.k]);
+  $('hols').innerHTML='<b>تعطیلات رسمی '+MONTHS[month][0]+'</b>'+hols.map(r=>`<div>${fa(r.d)} ${MONTHS[month][0]}، ${WD[r.w]}: ${HOL[r.k]}</div>`).join('');
+  const sum=(k,f)=>rows.filter(f||(()=>true)).reduce((a,r)=>a+(r[k]||0),0);
+  const a=sum('f',r=>r.work),b=sum('f',r=>!r.work),pay=(a+b)/60*cfg.r1,fine=sum('fine');
+  $('title').textContent='خالص اضافه‌کاری '+MONTHS[month][0]+(cfg.name?' · '+cfg.name:'')+' ▾';
+  $('net').textContent=fa(pay-fine);
+  $('stats').innerHTML=[['اضافه روز کاری',show(a)],['اضافه تعطیل',show(b)],['حقوق اضافه‌کاری',fa(pay)],['جریمه تاخیر',fa(fine)],['تاخیر',show(sum('late'))],['کسر کار',show(sum('short'))],['مرخصی',show(sum('l'))],['تایم کاری',show(sum('e'))]].map(x=>`<span>${x[0]}<i>${x[1]}</i></span>`).join('');
+  [...$('list').children].forEach((el,n)=>{
+    const r=rows[n];
+    el.className='day t'+TYPES.indexOf(r.type)+(el.dataset.today?' today':'');
+    el.querySelectorAll('[data-f]').forEach(x=>{
+      if(x===document.activeElement||x.classList.contains('err'))return;
+      const k=x.dataset.f;x.value=k=='note'&&r.note==HOL[r.k]?'':k=='type'||k=='note'?r[k]:clock(r[k],k=='l'?1:2);
+    });
+    el.querySelector('.four').innerHTML=[['تایم کاری',r.e],['اضافه‌کاری',r.f],['تاخیر',r.late],['کسر کار',r.short]].map(x=>`<span>${x[0]}<b>${dash(x[1])}</b></span>`).join('');
+  });
+}
+const KEYS={start:'ورود استاندارد',end:'خروج استاندارد',wed:'خروج چهارشنبه',limit:'حد مجاز ورود',r1:'نرخ اضافه‌کاری و تعطیل‌کاری',pen:'نرخ کسر کار (جریمه تاخیر)'};
+function settings(){
+  $('cfg').innerHTML='<label>نام و نام خانوادگی<input id="name"></label>'+Object.entries(KEYS).map(([k,t])=>`<label>${t}<input id="${k}" inputmode="numeric" value="${k[0]=='r'||k=='pen'?cfg[k]||'':hm(cfg[k])}"></label>`).join('')+'<button class="btn" id="save">ذخیره تنظیمات</button>';
+  $('name').value=cfg.name;
+  $('save').onclick=async()=>{
+    const v={name:$('name').value};
+    for(const k in KEYS){const money=k[0]=='r'||k=='pen';v[k]=money?Number(digits($(k).value).replace(/[,٬]/g,'')):parse($(k).value);if(v[k]==null||!(v[k]>=0))return say('مقدار «'+KEYS[k]+'» درست نیست.')}
+    if(await commit('cfg',v))say('تنظیمات ذخیره شد.');
+  };
+}
+function page(s){$('settings').hidden=!s;$('days').hidden=s;$('tabs').hidden=s;$('bs').setAttribute('aria-pressed',s);$('bd').setAttribute('aria-pressed',!s);say('');if(s)settings();scrollTo(0,0)}
+$('bd').onclick=()=>page(false);$('bs').onclick=()=>page(true);
+async function store(key,val){
+  if(col){await col.doc(key).set(val)}
+  else{const next={...data,cfg};next[key]=val;localStorage.setItem('ts1405',JSON.stringify(next))}
+}
+async function commit(key,val){
+  if(!ready){say('هنوز اطلاعات بارگذاری نشده؛ چند لحظه بعد دوباره بزنید.');return false}
+  const old=key=='cfg'?cfg:data[key];
+  const put=v=>{if(key=='cfg')cfg={...CFG,...v};else if(v)data[key]=v;else delete data[key]};
+  try{const p=store(key,val);put(val);render();await p;return true}
+  catch(e){put(old);render();say('ذخیره نشد. اتصال را بررسی کنید و دوباره وارد کنید.');return false}
+}
+
+function local(){
+  try{const s=JSON.parse(localStorage.getItem('ts1405')||'{}');cfg={...CFG,...s.cfg};delete s.cfg;data=s}catch(e){}
+  ready=true;$('state').textContent='اطلاعات فقط روی همین گوشی ذخیره می‌شود.';render();
+}
+render();
+(async()=>{
+  try{
+    const db=window.claude&&await claude.use('db'),user=db&&await claude.use('user'),id=user&&await user.id();
+    if(!id)return local();
+    col=db.collection('data/users/'+id);
+    col.onSnapshot(s=>{
+      data={};cfg={...CFG};
+      s.docs.forEach(d=>{if(d.id=='cfg')cfg={...CFG,...d.data()};else data[d.id]=d.data()});
+      ready=true;$('state').textContent='ذخیره در حساب شما؛ روی همه دستگاه‌ها یکسان است.';render();
+    },()=>{$('state').textContent='خواندن اطلاعات ناموفق بود. صفحه را دوباره باز کنید.'});
+  }catch(e){local()}
+})();
+</script>
+</body>
+</html>
